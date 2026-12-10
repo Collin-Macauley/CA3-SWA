@@ -1,0 +1,192 @@
+@page "/"
+@inject NasaService Nasa
+
+<PageTitle>Close Approaches</PageTitle>
+
+<h1>Close Approaches</h1>
+<p>Asteroids passing close to Earth. Choose a date range of up to @DateRange.MaxDays days, past or future.</p>
+
+<EditForm Model="@dateRange" OnValidSubmit="@SearchAsync">
+    <DataAnnotationsValidator />
+    <fieldset class="mb-4">
+        <legend>Date range</legend>
+        <div class="row g-3 align-items-start">
+            <div class="col-sm-4">
+                <label for="start" class="form-label">Start date</label>
+                <InputDate id="start" @bind-Value="dateRange.Start" class="form-control" />
+                <ValidationMessage For="@(() => dateRange.Start)" />
+            </div>
+            <div class="col-sm-4">
+                <label for="end" class="form-label">End date</label>
+                <InputDate id="end" @bind-Value="dateRange.End" class="form-control" />
+                <ValidationMessage For="@(() => dateRange.End)" />
+            </div>
+            <div class="col-sm-4 align-self-end">
+                <button type="submit" class="btn btn-primary" disabled="@loading">Search</button>
+            </div>
+        </div>
+    </fieldset>
+</EditForm>
+
+@if (loading)
+{
+    <p><em>Loading asteroids...</em></p>
+}
+else if (errorMessage != null)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+else if (asteroids.Count == 0)
+{
+    <p>No asteroids found for these dates.</p>
+}
+else
+{
+    var closest = asteroids.MinBy(a => a.MissDistanceKm)!;
+    var largest = asteroids.MaxBy(a => a.DiameterMeters)!;
+
+    <div class="row g-3 mb-4">
+        <StatCard Value="@asteroids.Count.ToString()" Label="asteroids" />
+        <StatCard Value="@asteroids.Count(a => a.IsHazardous).ToString()" Label="potentially hazardous" />
+        <StatCard Value="@closest.MissDistanceLunar.ToString("N1")" Label="@($"Moon distances: closest pass ({closest.Name})")" />
+        <StatCard Value="@($"{largest.DiameterMeters:N0} m")" Label="@($"largest ({largest.Name}), {largest.SizeComparison}")" />
+    </div>
+
+    <div class="form-check mb-2">
+        <input id="hazardous" type="checkbox" class="form-check-input" @bind="hazardousOnly" @bind:after="ResetPage" />
+        <label for="hazardous" class="form-check-label">Potentially hazardous only</label>
+    </div>
+
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                @foreach (var column in columns)
+                {
+                    <th>
+                        <button class="btn btn-link p-0 fw-bold text-decoration-none" @onclick="() => SortBy(column)">
+                            @column.Title @SortArrow(column)
+                        </button>
+                    </th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in CurrentPageItems)
+            {
+                <tr>
+                    <td>@a.Name</td>
+                    <td>@a.Date.ToString("dd MMM yyyy")</td>
+                    <td title="@a.SizeComparison">@a.DiameterMeters.ToString("N0")</td>
+                    <td>@a.SpeedKmPerSecond.ToString("N1")</td>
+                    <td>@a.MissDistanceLunar.ToString("N1")</td>
+                    <td>
+                        @if (a.IsHazardous)
+                        {
+                            <span class="badge bg-danger">Yes</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">No</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <Pager CurrentPage="@currentPage" TotalPages="@TotalPages" OnPageChanged="@(page => currentPage = page)" />
+}
+
+@code {
+    private const int PageSize = 10;
+
+    private readonly DateRange dateRange = new()
+    {
+        Start = DateOnly.FromDateTime(DateTime.Today),
+        End = DateOnly.FromDateTime(DateTime.Today).AddDays(DateRange.MaxDays - 1)
+    };
+
+    private List<Asteroid> asteroids = new();
+    private bool loading;
+    private string? errorMessage;
+
+    // a table column: header text and the value to sort by
+    private class Column
+    {
+        public string Title { get; }
+        public Func<Asteroid, object> SortKey { get; }
+
+        public Column(string title, Func<Asteroid, object> sortKey)
+        {
+            Title = title;
+            SortKey = sortKey;
+        }
+    }
+
+    private static readonly List<Column> columns = new()
+    {
+        new("Name", a => a.Name),
+        new("Date", a => a.Date),
+        new("Size (m)", a => a.DiameterMeters),
+        new("Speed (km/s)", a => a.SpeedKmPerSecond),
+        new("Miss distance (Moon distances)", a => a.MissDistanceLunar),
+        new("Hazardous", a => a.IsHazardous)
+    };
+
+    private Column sortColumn = columns[1];
+    private bool ascending = true;
+    private bool hazardousOnly;
+    private int currentPage = 1;
+
+    private IEnumerable<Asteroid> FilteredAndSorted
+    {
+        get
+        {
+            var list = hazardousOnly ? asteroids.Where(a => a.IsHazardous) : asteroids;
+            return ascending ? list.OrderBy(sortColumn.SortKey) : list.OrderByDescending(sortColumn.SortKey);
+        }
+    }
+
+    private int TotalPages => Math.Max(1, (int)Math.Ceiling(FilteredAndSorted.Count() / (double)PageSize));
+
+    private IEnumerable<Asteroid> CurrentPageItems => FilteredAndSorted.Skip((currentPage - 1) * PageSize).Take(PageSize);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await SearchAsync();
+    }
+
+    private async Task SearchAsync()
+    {
+        loading = true;
+        errorMessage = null;
+
+        try
+        {
+            var feed = await Nasa.GetFeedAsync(dateRange.Start!.Value, dateRange.End!.Value);
+            asteroids = Asteroid.FromFeed(feed);
+            ResetPage();
+        }
+        catch (NasaApiException e)
+        {
+            asteroids = new();
+            errorMessage = e.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    // clicking the same column again reverses the order
+    private void SortBy(Column column)
+    {
+        ascending = column != sortColumn || !ascending;
+        sortColumn = column;
+        ResetPage();
+    }
+
+    private string SortArrow(Column column) => column != sortColumn ? "" : ascending ? "▲" : "▼";
+
+    private void ResetPage() => currentPage = 1;
+}
