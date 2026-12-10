@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace NeoTracker.Client.Models
 {
-    // Date range for the Close Approaches search. NeoWs accepts at most 7 days.
+    // search dates, max 7 days
     public class DateRange : IValidatableObject
     {
         public const int MaxDays = 7;
@@ -13,12 +13,12 @@ namespace NeoTracker.Client.Models
         [Required(ErrorMessage = "Please choose an end date.")]
         public DateOnly? End { get; set; }
 
-        // rules that compare the two dates
+        // check the dates
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             if (Start == null || End == null)
             {
-                yield break;                                // [Required] already reports missing dates
+                yield break;
             }
 
             int days = End.Value.DayNumber - Start.Value.DayNumber;

@@ -6,13 +6,13 @@ using NeoTracker.Client.Models;
 
 namespace NeoTracker.Client.Services
 {
-    // Calls NASA's Near Earth Object Web Service (NeoWs)
+    // calls NASA's NeoWs API
     public class NasaService
     {
         private readonly HttpClient http;
         private readonly string apiKey;
 
-        // NeoWs sends many numbers as strings, e.g. "kilometers_per_second": "11.09"
+        // NASA sends numbers as strings
         private static readonly JsonSerializerOptions jsonOptions = new()
         {
             NumberHandling = JsonNumberHandling.AllowReadingFromString
@@ -24,13 +24,13 @@ namespace NeoTracker.Client.Services
             this.apiKey = apiKey;
         }
 
-        // asteroids passing Earth between two dates (max 7 days apart)
+        // asteroids between two dates
         public Task<NeoFeed> GetFeedAsync(DateOnly start, DateOnly end)
         {
             return GetAsync<NeoFeed>($"neo/rest/v1/feed?start_date={start:yyyy-MM-dd}&end_date={end:yyyy-MM-dd}");
         }
 
-        // one helper for every NASA call: adds the API key and turns failures into friendly messages
+        // shared helper for all NASA calls
         private async Task<T> GetAsync<T>(string url)
         {
             char separator = url.Contains('?') ? '&' : '?';
@@ -74,7 +74,7 @@ namespace NeoTracker.Client.Services
         }
     }
 
-    // an API error with a message that is safe to show to the user
+    // error message for the user
     public class NasaApiException : Exception
     {
         public NasaApiException(string message) : base(message)

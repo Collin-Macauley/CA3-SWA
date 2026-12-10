@@ -52,6 +52,13 @@ else
         <StatCard Value="@($"{largest.DiameterMeters:N0} m")" Label="@($"largest ({largest.Name}), {largest.SizeComparison}")" />
     </div>
 
+    @if (selected != null)
+    {
+        <SizeComparison Asteroid="@selected" />
+    }
+
+    <p class="text-muted small mb-2">Click a row to compare that asteroid's size.</p>
+
     <div class="form-check mb-2">
         <input id="hazardous" type="checkbox" class="form-check-input" @bind="hazardousOnly" @bind:after="ResetPage" />
         <label for="hazardous" class="form-check-label">Potentially hazardous only</label>
@@ -73,7 +80,7 @@ else
         <tbody>
             @foreach (var a in CurrentPageItems)
             {
-                <tr>
+                <tr class="clickable-row @(a == selected ? "table-active" : "")" @onclick="() => selected = a">
                     <td>@a.Name</td>
                     <td>@a.Date.ToString("dd MMM yyyy")</td>
                     <td title="@a.SizeComparison">@a.DiameterMeters.ToString("N0")</td>
@@ -107,10 +114,11 @@ else
     };
 
     private List<Asteroid> asteroids = new();
+    private Asteroid? selected;
     private bool loading;
     private string? errorMessage;
 
-    // a table column: header text and the value to sort by
+    // table column
     private class Column
     {
         public string Title { get; }
@@ -165,11 +173,13 @@ else
         {
             var feed = await Nasa.GetFeedAsync(dateRange.Start!.Value, dateRange.End!.Value);
             asteroids = Asteroid.FromFeed(feed);
+            selected = asteroids.MaxBy(a => a.DiameterMeters);
             ResetPage();
         }
         catch (NasaApiException e)
         {
             asteroids = new();
+            selected = null;
             errorMessage = e.Message;
         }
         finally
@@ -178,7 +188,7 @@ else
         }
     }
 
-    // clicking the same column again reverses the order
+    // click again to reverse
     private void SortBy(Column column)
     {
         ascending = column != sortColumn || !ascending;

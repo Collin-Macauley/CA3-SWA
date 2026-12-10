@@ -1,0 +1,26 @@
+@using System.Globalization
+
+@* draws a reference object (picture or simple shapes) into the given box; used inside the size-comparison SVG *@
+@if (Reference.ImageFile != null)
+{
+    <image href="@Reference.ImageFile" x="@F(X)" y="@F(Y)" width="@F(Width)" height="@F(Height)" preserveAspectRatio="none" />
+}
+else
+{
+    <svg x="@F(X)" y="@F(Y)" width="@F(Width)" height="@F(Height)" viewBox="@Reference.ViewBox" preserveAspectRatio="none">
+        @foreach (var shape in Reference.Shapes)
+        {
+            <path d="@shape.Path" fill="@shape.Fill" />
+        }
+    </svg>
+}
+
+@code {
+    [Parameter, EditorRequired] public SizeReference Reference { get; set; } = default!;
+    [Parameter] public double X { get; set; }
+    [Parameter] public double Y { get; set; }
+    [Parameter] public double Width { get; set; }
+    [Parameter] public double Height { get; set; }
+
+    private static string F(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+}

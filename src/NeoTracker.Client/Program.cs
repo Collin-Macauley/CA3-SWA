@@ -12,7 +12,7 @@ namespace NeoTracker.Client
             builder.RootComponents.Add<App>("#app");
             builder.RootComponents.Add<HeadOutlet>("head::after");
 
-            // NASA settings come from wwwroot/appsettings.json (and appsettings.Development.json locally)
+            // NASA settings from appsettings.json
             string baseUrl = builder.Configuration["Nasa:BaseUrl"] ?? "https://api.nasa.gov/";
             string apiKey = builder.Configuration["Nasa:ApiKey"] ?? "pcGG87qzm6cc8bbbWThWcm8hJBggbgBkpGpD6zgz";
             builder.Services.AddScoped(sp => new NasaService(new HttpClient { BaseAddress = new Uri(baseUrl) }, apiKey));

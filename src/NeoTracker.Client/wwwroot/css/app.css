@@ -71,3 +71,7 @@ h1:focus {
     .loading-progress-text:after {
         content: var(--blazor-load-percentage-text, "Loading");
     }
+
+.clickable-row {
+    cursor: pointer;
+}

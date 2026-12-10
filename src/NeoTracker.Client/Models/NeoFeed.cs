@@ -2,15 +2,14 @@ using System.Text.Json.Serialization;
 
 namespace NeoTracker.Client.Models
 {
-    // Classes matching the JSON returned by NASA's NeoWs feed endpoint.
-    // NeoWs sends many numbers as strings (e.g. "11.09"), so the service reads them with AllowReadingFromString.
+    // classes matching NASA's JSON
 
     public class NeoFeed
     {
         [JsonPropertyName("element_count")]
         public int ElementCount { get; set; }
 
-        // asteroids grouped by date, e.g. "2026-12-10"
+        // grouped by date
         [JsonPropertyName("near_earth_objects")]
         public Dictionary<string, List<NearEarthObject>> NearEarthObjects { get; set; } = new();
     }

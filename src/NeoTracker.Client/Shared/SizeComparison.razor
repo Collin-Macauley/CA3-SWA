@@ -1,0 +1,108 @@
+@using System.Globalization
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h5 class="card-title mb-0">Size it up: @Asteroid.Name</h5>
+            <div class="btn-group btn-group-sm flex-wrap" role="group" aria-label="Compare with">
+                @foreach (var reference in VisibleReferences)
+                {
+                    <button type="button" class="btn @(reference == selected ? "btn-primary" : "btn-outline-primary")"
+                            @onclick="() => selected = reference">
+                        @reference.Label
+                    </button>
+                }
+            </div>
+        </div>
+
+        <svg class="size-scene" viewBox="@SceneViewBox" preserveAspectRatio="xMidYMax meet" role="img" aria-label="@Summary">
+            <line x1="@F(viewLeft)" y1="0" x2="@F(viewLeft + viewWidth)" y2="0" class="ground" />
+
+            @* landmark *@
+            <image href="@selected.ImageFile" x="0" y="@F(-selected.HeightMeters)"
+                   width="@F(selected.WidthMeters)" height="@F(selected.HeightMeters)" preserveAspectRatio="none" />
+
+            @* asteroid *@
+            <image href="images/asteroid.svg" x="@F(asteroidX - rockWidth / 2)" y="@F(-rockHeight)"
+                   width="@F(rockWidth)" height="@F(rockHeight)" preserveAspectRatio="none"
+                   class="@(Asteroid.IsHazardous ? "asteroid hazardous" : "asteroid")"
+                   transform="@(mirrored ? $"translate({F(2 * asteroidX)} 0) scale(-1 1)" : null)" />
+
+            <text x="@F(selected.WidthMeters / 2)" y="@F(fontSize * 1.6)" font-size="@F(fontSize)" text-anchor="middle">@selected.Label</text>
+            <text x="@F(asteroidX)" y="@F(fontSize * 1.6)" font-size="@F(fontSize)" text-anchor="middle">@Asteroid.Name (@Asteroid.DiameterMeters.ToString("N0") m)</text>
+
+            @* scale bar *@
+            <line x1="0" y1="@F(fontSize * 3.3)" x2="@F(scaleLength)" y2="@F(fontSize * 3.3)" class="scale-bar" />
+            <text x="@F(scaleLength + fontSize * 0.5)" y="@F(fontSize * 3.6)" font-size="@F(fontSize)">@FormatLength(scaleLength)</text>
+        </svg>
+
+        <p class="mt-3 mb-0">@Summary</p>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Asteroid Asteroid { get; set; } = default!;
+
+    private SizeReference selected = SizeReference.All[0];
+    private Asteroid? lastAsteroid;
+    private bool mirrored;
+
+    // only landmarks that stay visible
+    private const double MaxHeightRatio = 12;
+    private List<SizeReference> VisibleReferences
+    {
+        get
+        {
+            var visible = SizeReference.All
+                .Where(r => Math.Max(r.HeightMeters, rockHeight) / Math.Min(r.HeightMeters, rockHeight) <= MaxHeightRatio)
+                .ToList();
+
+            return visible.Count > 0 ? visible : new() { SizeReference.ClosestTo(Asteroid.DiameterMeters) };
+        }
+    }
+
+    // scene sizes in metres
+    private const double SceneAspect = 2.7;
+    private const double RockAspect = 1.5; // image width / height
+    private double rockWidth => Asteroid.DiameterMeters;
+    private double rockHeight => rockWidth / RockAspect;
+    private double gap => Math.Max(Math.Max(selected.WidthMeters, rockWidth) * 0.4, sceneHeight * 0.6);
+    private double asteroidX => selected.WidthMeters + gap + rockWidth / 2;
+    private double sceneWidth => selected.WidthMeters + gap + rockWidth;
+    private double sceneHeight => Math.Max(selected.HeightMeters, rockHeight);
+    private double baseSize => Math.Max(sceneWidth / SceneAspect, sceneHeight);
+    private double pad => baseSize * 0.08;
+    private double fontSize => baseSize * 0.07;
+    private double viewHeight => sceneHeight + pad + fontSize * 4.5;
+    private double viewWidth => Math.Max(sceneWidth + 2 * pad, viewHeight * SceneAspect);
+    private double viewLeft => -(viewWidth - sceneWidth) / 2;
+    private double scaleLength => NiceLength(sceneWidth / 4);
+
+    private string SceneViewBox => $"{F(viewLeft)} {F(-sceneHeight - pad)} {F(viewWidth)} {F(viewHeight)}";
+
+    private string Summary => $"{Asteroid.Name} is about {Asteroid.DiameterMeters:N0} m across, {selected.Describe(Asteroid.DiameterMeters)}.";
+
+    // new asteroid: pick the closest landmark
+    protected override void OnParametersSet()
+    {
+        if (Asteroid != lastAsteroid)
+        {
+            lastAsteroid = Asteroid;
+            selected = SizeReference.ClosestTo(Asteroid.DiameterMeters, VisibleReferences);
+            mirrored = Asteroid.Id.Sum(c => c) % 2 == 1;
+        }
+    }
+
+    // round to 1, 2 or 5 × 10^n
+    private static double NiceLength(double approx)
+    {
+        double power = Math.Pow(10, Math.Floor(Math.Log10(approx)));
+        double first = approx / power;
+        return (first < 2 ? 1 : first < 5 ? 2 : 5) * power;
+    }
+
+    private static string FormatLength(double meters) => meters >= 1000 ? $"{meters / 1000:0.#} km" : $"{meters:0.##} m";
+
+    // always use a dot for decimals
+    private static string F(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+}
