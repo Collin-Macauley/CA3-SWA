@@ -1,0 +1,16 @@
+# Build output
+bin/
+obj/
+publish/
+
+# IDE files
+.vs/
+.vscode/
+.idea/
+*.user
+
+# Test results
+TestResults/
+
+# Local NASA API key - never commit
+appsettings.Development.json
