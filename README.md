@@ -1,2 +1,6 @@
 # CA3-SWA
-Blazor webapp
+
+
+Road map
+Blazor webapp API link
+Stats card for the data
