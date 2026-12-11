@@ -72,7 +72,181 @@
         ]
       }
     ],
-    
+    "2026-12-02": [
+      {
+        "id": "3540004",
+        "name": "(2026 T04)",
+        "estimated_diameter": {
+          "meters": {
+            "estimated_diameter_min": 300,
+            "estimated_diameter_max": 650
+          }
+        },
+        "is_potentially_hazardous_asteroid": true,
+        "close_approach_data": [
+          {
+            "close_approach_date": "2026-12-02",
+            "relative_velocity": {
+              "kilometers_per_second": "22.3"
+            },
+            "miss_distance": {
+              "lunar": "15.8",
+              "kilometers": "6073520.0"
+            }
+          }
+        ]
+      },
+      {
+        "id": "3540005",
+        "name": "(2026 T05)",
+        "estimated_diameter": {
+          "meters": {
+            "estimated_diameter_min": 10,
+            "estimated_diameter_max": 22
+          }
+        },
+        "is_potentially_hazardous_asteroid": false,
+        "close_approach_data": [
+          {
+            "close_approach_date": "2026-12-02",
+            "relative_velocity": {
+              "kilometers_per_second": "5.6"
+            },
+            "miss_distance": {
+              "lunar": "60.1",
+              "kilometers": "23102440.0"
+            }
+          }
+        ]
+      },
+      {
+        "id": "3540006",
+        "name": "(2026 T06)",
+        "estimated_diameter": {
+          "meters": {
+            "estimated_diameter_min": 60,
+            "estimated_diameter_max": 130
+          }
+        },
+        "is_potentially_hazardous_asteroid": false,
+        "close_approach_data": [
+          {
+            "close_approach_date": "2026-12-02",
+            "relative_velocity": {
+              "kilometers_per_second": "14.2"
+            },
+            "miss_distance": {
+              "lunar": "88.0",
+              "kilometers": "33827200.0"
+            }
+          }
+        ]
+      }
+    ],
+    "2026-12-03": [
+      {
+        "id": "3540007",
+        "name": "(2026 T07)",
+        "estimated_diameter": {
+          "meters": {
+            "estimated_diameter_min": 35,
+            "estimated_diameter_max": 80
+          }
+        },
+        "is_potentially_hazardous_asteroid": false,
+        "close_approach_data": [
+          {
+            "close_approach_date": "2026-12-03",
+            "relative_velocity": {
+              "kilometers_per_second": "9.7"
+            },
+            "miss_distance": {
+              "lunar": "150.3",
+              "kilometers": "57775320.0"
+            }
+          }
+        ]
+      },
+      {
+        "id": "3540008",
+        "name": "(2026 T08)",
+        "estimated_diameter": {
+          "meters": {
+            "estimated_diameter_min": 200,
+            "estimated_diameter_max": 420
+          }
+        },
+        "is_potentially_hazardous_asteroid": true,
+        "close_approach_data": [
+          {
+            "close_approach_date": "2026-12-03",
+            "relative_velocity": {
+              "kilometers_per_second": "16.5"
+            },
+            "miss_distance": {
+              "lunar": "22.7",
+              "kilometers": "8725880.0"
+            }
+          }
+        ]
+      },
+      {
+        "id": "3540009",
+        "name": "(2026 T09)",
+        "estimated_diameter": {
+          "meters": {
+            "estimated_diameter_min": 5,
+            "estimated_diameter_max": 12
+          }
+        },
+        "is_potentially_hazardous_asteroid": false,
+        "close_approach_data": [
+          {
+            "close_approach_date": "2026-12-03",
+            "relative_velocity": {
+              "kilometers_per_second": "7.3"
+            },
+            "miss_distance": {
+              "lunar": "9.9",
+              "kilometers": "3805560.0"
+            }
+          }
+        ]
+      }
+    ],
+    "2026-12-04": [
+      {
+        "id": "3540010",
+        "name": "(2026 T10)",
+        "estimated_diameter": {
+          "meters": {
+            "estimated_diameter_min": 110,
+            "estimated_diameter_max": 240
+          }
+        },
+        "is_potentially_hazardous_asteroid": false,
+        "close_approach_data": [
+          {
+            "close_approach_date": "2026-12-04",
+            "relative_velocity": {
+              "kilometers_per_second": "20.1"
+            },
+            "miss_distance": {
+              "lunar": "75.4",
+              "kilometers": "28983760.0"
+            }
+          }
+        ]
+      },
+      {
+        "id": "3540011",
+        "name": "(2026 T11)",
+        "estimated_diameter": {
+          "meters": {
+            "estimated_diameter_min": 40,
+            "estimated_diameter_max": 90
+          }
+        },
         "is_potentially_hazardous_asteroid": false,
         "close_approach_data": [
           {
@@ -87,4 +261,6 @@
           }
         ]
       }
+    ]
   }
+}
